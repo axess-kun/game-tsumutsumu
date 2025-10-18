@@ -726,7 +726,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fb9e54274f2a81147b86279de816e6aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxPieceCount: 30
+  maxPieceCount: 50
   maxCreatePerPeriodCount: 10
   periodFrame: 10
   maxDistanceEach: 1.5
