@@ -65,6 +65,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6719267727180556375, guid: 505cde4767346cf4cba1ce3ded16a824, type: 3}
+      propertyPath: score
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6719267727180556375, guid: 505cde4767346cf4cba1ce3ded16a824, type: 3}
       propertyPath: pieceType
       value: 2
       objectReference: {fileID: 0}

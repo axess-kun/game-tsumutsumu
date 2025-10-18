@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
 using UnityEngine.Pool;
+using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public class GameManager : MonoBehaviour
@@ -19,6 +20,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int destroyMinCount = 3;
     [SerializeField] private int destroyCountForBomb = 5;
     [SerializeField] private float bombRadius = 2;
+    [SerializeField] private AnimationCurve scoreMultiplierCurve;
+    [SerializeField] private int maxScoreMultiplierAtCount = 15;
+    [SerializeField] private float scoreBombMultiplier = 0.5f;
 
     [Header("Piece")]
     [SerializeField] private PieceObject[] piecePrefabs;
@@ -34,11 +38,16 @@ public class GameManager : MonoBehaviour
     [Header("Line")]
     [SerializeField] private LineRenderer lineRenderer;
 
+    [Header("UI")]
+    [SerializeField] private Text scoreText;
+
     private readonly List<PieceObject> _activePieces = new();
     private readonly Dictionary<PieceType, Stack<PieceObject>> _recyclePieces = new();
 
     private readonly List<PieceObject> _currentSelection = new();
     private PieceType _currentPieceType;
+
+    private int _score;
 
     private void Awake()
     {
@@ -48,6 +57,7 @@ public class GameManager : MonoBehaviour
         }
 
         CreatePieces(maxPieceCount).Forget();
+        scoreText.text = "0";
     }
 
     private async UniTaskVoid CreatePieces(int count)
@@ -163,6 +173,8 @@ public class GameManager : MonoBehaviour
         var count = _currentSelection.Count;
         if (count >= destroyMinCount)
         {
+            // Add score
+            AddScore(_currentSelection, false);
             // Recycle
             var stack = _recyclePieces[piece.PieceType];
             foreach (var p in _currentSelection)
@@ -206,6 +218,9 @@ public class GameManager : MonoBehaviour
                     destroyList.Add(piece);
                 }
             }
+
+            // Add score
+            AddScore(destroyList, true);
 
             // Actually destroy
             foreach (var piece in destroyList)
@@ -285,5 +300,26 @@ public class GameManager : MonoBehaviour
 
         lineRenderer.SetPositions(positions.ToArray());
         lineRenderer.gameObject.SetActive(true);
+    }
+
+    private void AddScore(List<PieceObject> pieces, bool isDestroyByBomb)
+    {
+        if (isDestroyByBomb)
+        {
+            _score += Mathf.FloorToInt(pieces.Sum(p => p.Score) * scoreBombMultiplier);
+        }
+        else
+        {
+            var curvePoint = Remap(pieces.Count, destroyMinCount, maxScoreMultiplierAtCount);
+            _score += Mathf.FloorToInt(pieces.Sum(p => p.Score) * scoreMultiplierCurve.Evaluate(curvePoint));
+        }
+
+        scoreText.text = _score.ToString();
+    }
+
+    // Remap value to [0 ~ 1] in range of [from ~ to]
+    private static float Remap(float value, float from, float to)
+    {
+        return (value - from) / (to - from);
     }
 }

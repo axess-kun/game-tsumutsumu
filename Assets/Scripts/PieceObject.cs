@@ -7,6 +7,9 @@ public class PieceObject : MonoBehaviour
     [SerializeField] private PieceType pieceType;
     public PieceType PieceType => pieceType;
 
+    [SerializeField] private int score;
+    public int Score => score;
+
     [SerializeField] private CircleCollider2D circleCollider2D;
     public float Radius => circleCollider2D.radius * transform.localScale.x;
 
